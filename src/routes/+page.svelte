@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import ForecastChart from '../lib/ForecastChart.svelte';
 
   let city = 'New York';
   let loading = false;
@@ -11,6 +12,7 @@
     longitude: number;
     temperature: number;
     unit: string;
+    forecast?: Array<{ date: string; tmax: number; tmin: number }>;
   } | null = null;
 
   async function fetchTemperature(target?: string) {
@@ -66,6 +68,22 @@
       <p class="temp">{data.temperature}<span class="unit">{data.unit}</span></p>
       <p class="coords">{data.latitude.toFixed(3)}, {data.longitude.toFixed(3)}</p>
     </section>
+
+    {#if data.forecast && data.forecast.length}
+      <section class="card">
+        <h3>Next 4 Days</h3>
+        <ForecastChart items={data.forecast} />
+        <ul class="forecast">
+          {#each data.forecast as d}
+            <li>
+              <span class="date">{new Date(d.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+              <span class="min">{Math.round(d.tmin)}°C</span>
+              <span class="max">{Math.round(d.tmax)}°C</span>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
   {/if}
 </main>
 
@@ -111,7 +129,7 @@
     padding: 1rem;
     background: #fff;
     box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  }
+    }
   .temp {
     font-size: 3rem;
     margin: 0.25rem 0;
@@ -126,4 +144,26 @@
     color: #6b7280;
     font-size: 0.9rem;
   }
+  h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+  }
+  .forecast {
+    margin: 0.75rem 0 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+  }
+  .forecast li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+  .forecast .date { color: #374151; }
+  .forecast .min { color: #3b82f6; }
+  .forecast .max { color: #ef4444; }
 </style>

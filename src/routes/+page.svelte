@@ -66,6 +66,9 @@
     <section class="card">
       <h2>{data.city}{#if data.country}, {data.country}{/if}</h2>
       <p class="temp">{data.temperature}<span class="unit">{data.unit}</span></p>
+      {#if data.country}
+        <p class="country">{data.country}</p>
+      {/if}
       <p class="coords">{data.latitude.toFixed(3)}, {data.longitude.toFixed(3)}</p>
     </section>
 
@@ -143,6 +146,11 @@
   .coords {
     color: #6b7280;
     font-size: 0.9rem;
+  }
+  .country {
+    margin: 0.25rem 0 0.25rem;
+    color: #374151;
+    font-size: 0.95rem;
   }
   h3 {
     margin: 0 0 0.5rem 0;
